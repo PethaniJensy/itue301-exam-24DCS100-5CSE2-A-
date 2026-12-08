@@ -1,0 +1,31 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import NavBar from './components/NavBar';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import BookParcelPage from './pages/BookParcelPage';
+import MyParcelsPage from './pages/MyParcelsPage';
+
+// Lazy loaded: this file becomes a separate chunk, downloaded only when /agent opens
+const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <NavBar />
+        <Suspense fallback={<div className="page">Loading agent tools…</div>}>
+          <Routes>
+            <Route path="/" element={<LoginPage />} />
+            <Route path="/book" element={<ProtectedRoute><BookParcelPage /></ProtectedRoute>} />
+            <Route path="/my-parcels" element={<ProtectedRoute><MyParcelsPage /></ProtectedRoute>} />
+            <Route path="/agent" element={<ProtectedRoute role="agent"><AgentPanel /></ProtectedRoute>} />
+          </Routes>
+        </Suspense>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;
